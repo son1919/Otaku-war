@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي أساطير الأنمي الأسطوري 🏆</title>
+    <!-- استدعاء Tailwind CSS للتصميم الاحترافي المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- استدعاء مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- خط عربي احترافي من جوجل -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- مكتبة الأنميشن الجميلة -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: radial-gradient(circle, #1a0b2e 0%, #07020d 100%);
+        }
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.6);
+        }
+        .neon-border {
+            border: 2px solid rgba(168, 85, 247, 0.8);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white flex items-center justify-center p-4 overflow-x-hidden">
+
+    <!-- حاوية اللعبة الرئيسية بتصميم زجاجي (Glassmorphism) -->
+    <div class="w-full max-w-2xl bg-white/5 backdrop-blur-md rounded-2xl p-6 md:p-8 neon-border neon-glow relative overflow-hidden">
+        
+        <!-- ================= الشاشة 1: شاشة الترحيب ================= -->
+        <div id="screen-welcome" class="screen flex flex-col items-center text-center py-6 animate__animated animate__fadeIn">
+            <div class="text-6xl text-purple-500 mb-4 animate__animated animate__bounceIn">
+                <i class="fa-solid fa-dragon"></i>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-red-500">
+                تحدي أساطير الأنمي
+            </h1>
+            <p class="text-gray-300 text-lg mb-8 max-w-md">
+                تحدَّ أصدقاءك الآن في أقوى مسابقة لمعرفة شخصيات الأنمي! نظام مستويات، تلميحات، ولوحة صدارة تفاعلية لمعرفة الفائز.
+            </p>
+            <button onclick="showScreen('screen-setup')" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-4 px-8 rounded-full text-xl transition-all duration-300 transform hover:scale-105 neon-glow">
+                بدء اللعب الجماعي <i class="fa-solid fa-gamepad mr-2"></i>
+            </button>
+        </div>
+
+        <!-- ================= الشاشة 2: إضافة اللاعبين ================= -->
+        <div id="screen-setup" class="screen hidden animate__animated animate__fadeIn">
+            <h2 class="text-2xl font-bold text-center mb-6 text-purple-400">
+                <i class="fa-solid fa-users mr-2"></i> تسجيل المتنافسين
+            </h2>
+            <div class="bg-white/10 p-4 rounded-xl mb-6">
+                <div class="flex gap-2">
+                    <input type="text" id="player-name-input" placeholder="اكتب اسم اللاعب هنا..." class="flex-1 bg-slate-900 border border-purple-500/50 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-purple-500">
+                    <button onclick="addPlayer()" class="bg-purple-600 hover:bg-purple-500 px-6 py-2 rounded-lg font-bold transition-all">
+                        إضافة
+                    </button>
+                </div>
+                <p id="setup-error" class="text-red-400 text-sm mt-2 hidden">يرجى كتابة اسم اللاعب أولاً!</p>
+            </div>
+
+            <!-- قائمة اللاعبين المضافين -->
+            <div class="mb-8">
+                <h3 class="text-sm text-gray-400 mb-3">اللاعبون المستعدون للمواجهة:</h3>
+                <div id="players-list" class="flex flex-wrap gap-2 min-h-[50px] items-center">
+                    <!-- تضاف الأسماء هنا برمجياً -->
+                    <span class="text-gray-500 text-sm italic">لا يوجد لاعبين مضافين بعد...</span>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                <button onclick="showScreen('screen-welcome')" class="text-gray-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-arrow-right ml-1"></i> رجوع
+                </button>
+                <button onclick="startGame()" class="bg-green-600 hover:bg-green-500 px-8 py-3 rounded-xl font-bold text-lg transition-all transform hover:scale-105 neon-glow">
+                    انطلاق التحدي! <i class="fa-solid fa-play mr-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= الشاشة 3: ساحة اللعب ================= -->
+        <div id="screen-game" class="screen hidden animate__animated animate__fadeIn">
+            <!-- شريط المستوى والمعلومات -->
+            <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-6">
+                <div>
+                    <span id="game-level" class="bg-purple-900/80 border border-purple-500 text-purple-200 text-xs font-bold px-3 py-1 rounded-full">
+                        المستوى 1: جينين
+                    </span>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-gray-400">السؤال الحالي</p>
+                    <p id="question-counter" class="text-lg font-bold text-pink-400">1 / 6</p>
+                </div>
+            </div>
+
+            <!-- دور اللاعب الحالي (تنبيه مخصص) -->
+            <div class="bg-gradient-to-r from-purple-900/50 to-pink-900/50 border border-purple-500/30 p-3 rounded-lg mb-6 text-center animate__animated animate__pulse animate__infinite">
+                <span class="text-gray-300">الآن دور اللاعب الأسطوري:</span>
+                <strong id="current-player-turn" class="text-xl text-yellow-400 block mt-1">اللاعب 1</strong>
+            </div>
+
+            <!-- بطاقة التحدي والصورة -->
+            <div class="bg-slate-900/90 rounded-xl p-4 md:p-6 mb-6 text-center">
+                <!-- صورة الأنمي التوضيحية -->
+                <div class="w-full h-48 md:h-64 rounded-lg overflow-hidden mb-4 relative bg-black/40 flex items-center justify-center">
+                    <img id="question-image" src="" alt="شخصية الأنمي" class="w-full h-full object-cover transition-all duration-500 filter blur-md">
+                    <div id="image-overlay" class="absolute inset-0 bg-black/60 flex items-center justify-center text-center p-4">
+                        <span class="text-purple-300 text-lg font-bold"><i class="fa-solid fa-eye-slash text-3xl mb-2 block"></i> الصورة مشوشة! استخدم ذكاءك للتخمين</span>
+                    </div>
+                </div>
+
+                <!-- نص التلميح الأساسي -->
+                <p id="question-hint" class="text-lg md:text-xl font-bold leading-relaxed mb-4 text-gray-200">
+                    أحد أقوى الشخصيات في عالم الأنمي...
+                </p>
+
+                <!-- زر كشف التلميح الإضافي والتشويش -->
+                <div class="flex justify-center gap-2">
+                    <button onclick="revealExtraHint()" id="btn-extra-hint" class="bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-300 border border-yellow-500/30 px-4 py-2 rounded-lg text-sm transition-all">
+                        <i class="fa-solid fa-lightbulb ml-1"></i> تلميح إضافي (-5 نقاط)
+                    </button>
+                    <button onclick="revealImage()" id="btn-reveal-image" class="bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-500/30 px-4 py-2 rounded-lg text-sm transition-all">
+                        <i class="fa-solid fa-eye ml-1"></i> إزالة تشويش الصورة (-5 نقاط)
+                    </button>
+                </div>
+            </div>
+
+            <!-- إدخال الإجابة -->
+            <div class="space-y-4">
+                <input type="text" id="game-answer-input" placeholder="اكتب اسم الشخصية هنا..." class="w-full bg-slate-900 border-2 border-purple-500/50 rounded-xl px-5 py-3 text-lg text-white focus:outline-none focus:border-purple-400 text-center">
+                
+                <button onclick="submitAnswer()" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-black py-4 rounded-xl text-xl transition-all duration-300 transform hover:scale-[1.02] neon-glow">
+                    تأكيد الإجابة السريعة ⚡
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= الشاشة 4: شاشة النتائج النهائية لوحة الصدارة ================= -->
+        <div id="screen-results" class="screen hidden text-center py-6 animate__animated animate__fadeIn">
+            <div class="text-6xl text-yellow-500 mb-4 animate__animated animate__tada animate__infinite">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 class="text-3xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">
+                انتهى التحدي الأسطوري!
+            </h2>
+            <p class="text-gray-400 mb-8">إليك ترتيب أبطال الأنمي لهذه الجولة:</p>
+
+            <!-- لوحة الصدارة التفاعلية -->
+            <div class="bg-slate-900/80 rounded-xl p-4 md:p-6 mb-8 text-right max-w-md mx-auto border border-purple-500/30">
+                <div class="border-b border-white/10 pb-2 mb-4 flex justify-between text-xs text-gray-400 font-bold">
+                    <span>الترتيب واللاعب</span>
+                    <span>النقاط الإجمالية</span>
+                </div>
+                <div id="final-leaderboard-list" class="space-y-3">
+                    <!-- تظهر النتائج بالترتيب هنا -->
+                </div>
+            </div>
+
+            <button onclick="resetGame()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-3 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105">
+                تحدي جديد <i class="fa-solid fa-rotate-right mr-1"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- تفعيل المؤثرات التفاعلية والبرمجة بالـ JavaScript -->
+    <script>
+        // مصفوفة الأسئلة المتكاملة (المستويات، التلميحات، الإجابات، الصور)
+        const animeQuestions = [
+            {
+                level: "المستوى 1: جينين (سهل)",
+                hint: "شخصية تمتلك شعراً أصفر شائكاً، يرتدي ملابس برتقالية، ويحلم بأن يصبح الهوكاجي ليرتفع شأن قريته.",
+                extraHint: "يحمل بداخله قوة الثعلب ذو الذيول التسعة (الكيوبي).",
+                answer: ["ناروتو", "ناروتو اوزوماكي", "اوزوماكي ناروتو"],
+                image: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80"
+            },
+            {
+                level: "المستوى 1: جينين (سهل)",
+                hint: "قرصان شاب يرتدي قبعة قش مميزة، يمتلك جسماً مطاطياً، ويسعى جاهداً ليكون ملك القراصنة.",
+                extraHint: "قائد طاقم قبعة القش ويعشق أكل اللحوم بجنون.",
+                answer: ["لوفي", "مونكي دي لوفي", "مونكي دي لوفي"],
+                image: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80"
+            },
+            {
+                level: "المستوى 2: تشونين (متوسط)",
+                hint: "قائد فيلق الاستطلاع، مهووس بالنظافة والترتيب لدرجة هوسية، ويعتبر أقوى جندي عرفته البشرية ضد العمالقة.",
+                extraHint: "هزم العملاق الوحش بضربات سيف خاطفة وقاتلة.",
+                answer: ["ليفاي", "ليفاي اكرمان", "ليفاي أكرمان"],
+                image: "https://images.unsplash.com/photo-1541562232579-512a21360020?w=600&auto=format&fit=crop&q=80"
+            },
+            {
+                level: "المستوى 2: تشونين (متوسط)",
+                hint: "محقق غامض وعبقري للغاية، لا يظهر هويته لأحد في البداية، مهووس بأكل السكريات والحلويات ويجلس بطريقة غريبة جداً.",
+                extraHint: "العدو والخصم اللدود لـ (لايت ياغامي) في صراع الموت والعدالة.",
+                answer: ["ال", "إل", "l", "L"],
+                image: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&auto=format&fit=crop&q=80"
+            },
+            {
+                level: "المستوى 3: جونين (صعب جداً)",
+                hint: "طالب جامعي هادئ تغيرت حياته بالكامل بعد حادثة زراعة أعضاء، ليتحول إلى نصف غول ذو شعر أبيض وقناع جلدي ذو رقعة عين.",
+                extraHint: "الأنمي الخاص به هو طوكيو غول (Tokyo Ghoul).",
+                answer: ["كانيكي", "كانيكي كين", "كين كانيكي"],
+                image: "https://images.unsplash.com/photo-1563089145-599997674d42?w=600&auto=format&fit=crop&q=80"
+            },
+            {
+                level: "المستوى 3: جونين (صعب جداً)",
+                hint: "شيطان طيب يحمي البشر، يرتدي قناع الثعلب ويحمل سيفاً أسود اللون للقضاء على الشياطين، ويبحث عن علاج لأخته نيزوكو.",
+                extraHint: "يستخدم أسلوب تنفس الماء وتنفس الشمس.",
+                answer: ["تانجيرو", "تانجيرو كامادو", "كامادو تانجيرو"],
+                image: "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=600&auto=format&fit=crop&q=80"
+            }
+        ];
+
+        let players = [];
+        let currentQuestionIndex = 0;
+        let currentPlayerIndex = 0;
+        let extraHintUsed = false;
+        let imageRevealed = false;
+
+        // نظام المؤثرات الصوتية التفاعلي (باستخدام متصفح الويب مباشرة دون ملفات خارجية)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSystemSound(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            if (type === 'correct') {
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'wrong') {
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(80, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // دالة التنقل بين الشاشات بسلاسة
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // إضافة لاعب جديد لقائمة المتنافسين
+        function addPlayer() {
+            const input = document.getElementById('player-name-input');
+            const error = document.getElementById('setup-error');
+            const name = input.value.trim();
+
+            if (!name) {
+                error.classList.remove('hidden');
+                return;
+            }
+            error.classList.add('hidden');
+
+            players.push({
+                name: name,
+                score: 0
+            });
+
+            input.value = "";
+            updatePlayersList();
+        }
+
+        // تحديث واجهة أسماء اللاعبين المضافين
+        function updatePlayersList() {
+            const container = document.getElementById('players-list');
+            container.innerHTML = "";
+            players.forEach((p, idx) => {
+                container.innerHTML += `
+                    <span class="inline-flex items-center bg-purple-900/60 text-purple-200 border border-purple-500/50 px-3 py-1.5 rounded-full text-sm font-bold animate__animated animate__scaleIn">
+                        <i class="fa-solid fa-user-ninja ml-1.5 text-pink-400"></i> ${p.name}
+                        <button onclick="removePlayer(${idx})" class="mr-2 text-red-400 hover:text-red-300">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </span>
+                `;
+            });
+        }
+
+        function removePlayer(index) {
+            players.splice(index, 1);
+            updatePlayersList();
+        }
+
+        // بدء المباراة وتصفير العدادات
+        function startGame() {
+            if (players.length === 0) {
+                alert("يرجى إضافة لاعب واحد على الأقل لبدء التحدي!");
+                return;
+            }
+            currentQuestionIndex = 0;
+            currentPlayerIndex = 0;
+            loadQuestion();
+            showScreen('screen-game');
+        }
+
+        // تحميل وعرض السؤال وتفاصيل اللاعب الحالي
+        function loadQuestion() {
+            const q = animeQuestions[currentQuestionIndex];
+            const activePlayer = players[currentPlayerIndex];
+
+            extraHintUsed = false;
+            imageRevealed = false;
+
+            document.getElementById('game-level').innerText = q.level;
+            document.getElementById('question-counter').innerText = `${currentQuestionIndex + 1} / ${animeQuestions.length}`;
+            document.getElementById('current-player-turn').innerText = activePlayer.name;
+            document.getElementById('question-hint').innerText = q.hint;
+            
+            // تهيئة الصورة بشكل مشوش مخفي
+            const img = document.getElementById('question-image');
+            img.src = q.image;
+            img.classList.add('blur-md');
+            document.getElementById('image-overlay').classList.remove('hidden');
+
+            // تفعيل الأزرار المساعدة مجدداً
+            document.getElementById('btn-extra-hint').disabled = false;
+            document.getElementById('btn-extra-hint').classList.remove('opacity-50');
+            document.getElementById('btn-reveal-image').disabled = false;
+            document.getElementById('btn-reveal-image').classList.remove('opacity-50');
+
+            document.getElementById('game-answer-input').value = "";
+        }
+
+        // تفعيل التلميح الإضافي
+        function revealExtraHint() {
+            const q = animeQuestions[currentQuestionIndex];
+            alert(`💡 تلميح إضافي: ${q.extraHint}`);
+            extraHintUsed = true;
+            document.getElementById('btn-extra-hint').disabled = true;
+            document.getElementById('btn-extra-hint').classList.add('opacity-50');
+        }
+
+        // إزالة تشويش الصورة المساعدة
+        function revealImage() {
+            const img = document.getElementById('question-image');
+            img.classList.remove('blur-md');
+            document.getElementById('image-overlay').classList.add('hidden');
+            imageRevealed = true;
+            document.getElementById('btn-reveal-image').disabled = true;
+            document.getElementById('btn-reveal-image').classList.add('opacity-50');
+        }
+
+        // التحقق من صحة الإجابة واحتساب النقاط
+        function submitAnswer() {
+            const userAnswer = document.getElementById('game-answer-input').value.trim().toLowerCase();
+            if (!userAnswer) {
+                alert("اكتب تخمينك أولاً قبل الإرسال!");
+                return;
+            }
+
+            const q = animeQuestions[currentQuestionIndex];
+            let maxPoints = 20; // النقاط الكاملة لكل إجابة صحيحة
+
+            // خصم النقاط في حال تم استخدام المساعدات
+            if (extraHintUsed) maxPoints -= 5;
+            if (imageRevealed) maxPoints -= 5;
+
+            // التحقق من توافق الإجابة
+            const isCorrect = q.answer.some(ans => userAnswer.includes(ans.toLowerCase()));
+
+            if (isCorrect) {
+                players[currentPlayerIndex].score += maxPoints;
+                playSystemSound('correct');
+                alert(`🎉 إجابة صحيحة يا أسطورة! لقد حصلت على ${maxPoints} نقطة.`);
+            } else {
+                playSystemSound('wrong');
+                alert(`❌ إجابة خاطئة! الإجابة الصحيحة كانت: ${q.answer[0]}`);
+            }
+
+            // الانتقال للدور التالي
+            currentPlayerIndex++;
+            if (currentPlayerIndex >= players.length) {
+                currentPlayerIndex = 0; // عودة للدور الأول
+            }
+
+            currentQuestionIndex++;
+            if (currentQuestionIndex < animeQuestions.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        // إنهاء اللعبة وعرض لوحة الصدارة النهائية بالترتيب
+        function endGame() {
+            // ترتيب اللاعبين تنازلياً حسب النقاط الأكثر
+            players.sort((a, b) => b.score - a.score);
+
+            const leaderboardContainer = document.getElementById('final-leaderboard-list');
+            leaderboardContainer.innerHTML = "";
+
+            players.forEach((player, idx) => {
+                let badge = "";
+                let itemClass = "bg-white/5";
+
+                if (idx === 0) {
+                    badge = "👑 🥇";
+                    itemClass = "bg-yellow-500/10 border-yellow-500/50 text-yellow-200";
+                } else if (idx === 1) {
+                    badge = "🥈";
+                    itemClass = "bg-slate-300/10 border-slate-300/50 text-slate-200";
+                } else if (idx === 2) {
+                    badge = "🥉";
+                    itemClass = "bg-amber-700/10 border-amber-700/50 text-amber-200";
+                } else {
+                    badge = "👤";
+                }
+
+                leaderboardContainer.innerHTML += `
+                    <div class="flex justify-between items-center p-3 rounded-lg border ${itemClass} animate__animated animate__slideInUp" style="animation-delay: ${idx * 100}ms">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg font-black w-6 text-center">${idx + 1}</span>
+                            <span>${badge}</span>
+                            <span class="font-bold">${player.name}</span>
+                        </div>
+                        <div class="font-black text-purple-400">
+                            ${player.score} نقطة
+                        </div>
+                    </div>
+                `;
+            });
+
+            showScreen('screen-results');
+        }
+
+        // تصفير اللعبة بالكامل
+        function resetGame() {
+            players = [];
+            document.getElementById('players-list').innerHTML = `<span class="text-gray-500 text-sm italic">لا يوجد لاعبين مضافين بعد...</span>`;
+            showScreen('screen-welcome');
+        }
+    </script>
+</body>
+</html>
